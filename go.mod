@@ -133,6 +133,6 @@ replace github.com/olicesx/quic-go => github.com/olicesx/quic-go v0.0.0-20260910
 // no usable TLS 1.3 key share, rebuilds the ClientHello up to sixteen times
 // while a randomized fingerprint has not produced one, and resolves fingerprint
 // names the way Xray and sing-box do.
-// Adds HTTP/2 XHTTP stream-one, bounded connection reuse, and explicit REALITY
-// ML-KEM policy. See docs/en/xhttp.md for the supported link fields.
-replace github.com/daeuniverse/outbound => github.com/xkrfer/outbound v0.0.0-sticky-ip.0.20261210024741-e6656390f53f
+// Adds all HTTP/2 XHTTP transfer modes, bounded connection reuse, and explicit
+// REALITY ML-KEM policy. See docs/en/xhttp.md for the supported link fields.
+replace github.com/daeuniverse/outbound => github.com/xkrfer/outbound v0.0.0-sticky-ip.0.20261210032602-2e872ae30c6a

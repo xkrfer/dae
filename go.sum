@@ -313,8 +313,8 @@ github.com/vishvananda/netns v0.0.5 h1:DfiHV+j8bA32MFM7bfEunvT8IAqQ/NzSJHtcmW5zd
 github.com/vishvananda/netns v0.0.5/go.mod h1:SpkAiCQRtJ6TvvxPnOSyH3BMl6unz3xZlaprSwhNNJM=
 github.com/x-cray/logrus-prefixed-formatter v0.5.2 h1:00txxvfBM9muc0jiLIEAkAcIMJzfthRT6usrui8uGmg=
 github.com/x-cray/logrus-prefixed-formatter v0.5.2/go.mod h1:2duySbKsL6M18s5GU7VPsoEPHyzalCE06qoARUCeBBE=
-github.com/xkrfer/outbound v0.0.0-sticky-ip.0.20261210024741-e6656390f53f h1:h1CPWR2Ebf4uy7HOJ8FTKDk2cpaZ0hG23eAy97A+hzM=
-github.com/xkrfer/outbound v0.0.0-sticky-ip.0.20261210024741-e6656390f53f/go.mod h1:AuXipZhyrHm/ebwky2LR1NNqvIyAq9i1W/0RVvCZ+Xs=
+github.com/xkrfer/outbound v0.0.0-sticky-ip.0.20261210032602-2e872ae30c6a h1:IyX31Ni+z3Anmn0oJsabVkNj8YNqPrIMWvpavYt2Y2c=
+github.com/xkrfer/outbound v0.0.0-sticky-ip.0.20261210032602-2e872ae30c6a/go.mod h1:AuXipZhyrHm/ebwky2LR1NNqvIyAq9i1W/0RVvCZ+Xs=
 github.com/xyproto/randomstring v1.0.5 h1:YtlWPoRdgMu3NZtP45drfy1GKoojuR7hmRcnhZqKjWU=
 github.com/xyproto/randomstring v1.0.5/go.mod h1:rgmS5DeNXLivK7YprL0pY+lTuhNQW3iGxZ18UQApw/E=
 github.com/yuin/goldmark v1.2.1/go.mod h1:3hX8gzYuyVAZsxl0MRgGTJEmQBFcNTphYh9decYSb74=

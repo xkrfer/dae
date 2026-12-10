@@ -91,14 +91,15 @@ dialer, including connections that are waiting for existing streams to finish.
 Retirement stops new streams without interrupting active streams. When the pool
 is full, a new stream can wait for a retiring connection to drain.
 
-For `stream-up` and `packet-up`, request or age rotation requires
-`maxConnections` of at least 2. The pool reserves an upload connection slot so
-uploads can rotate while the download GET remains open. This rule also applies
-when TLS `auto` selects `packet-up`.
+`stream-up` and `packet-up` require `maxConnections` of at least 2, even without
+request or age rotation. The pool reserves an upload connection slot so download
+GETs cannot consume the capacity their uploads need. This rule also applies when
+TLS `auto` selects `packet-up`.
 
-Without `xmux`, each dialer reuses one connection with no request or age limit.
-Clones own separate pools. Pools do not share sockets across encoded network
-settings, including different socket marks.
+Without an explicit `maxConnections`, `stream-one` defaults to one physical
+connection and split modes default to two. Request and age limits are disabled
+unless configured. Clones own separate pools. Pools do not share sockets across
+encoded network settings, including different socket marks.
 
 ## Packet-up settings
 

@@ -100,6 +100,7 @@ func testXHTTPNodeIdentityThroughValidateCreateAndRelink(t *testing.T, mode stri
 		{"mlkem-enabled", "support-x25519mlkem768", "true"},
 		{"mlkem-disabled", "support-x25519mlkem768", "false"},
 		{"reuse", "extra", `{"headers":{},"xmux":{"hMaxRequestTimes":"600-900","hMaxReusableSecs":"1800-3000","maxConnections":2}}`},
+		{"reuse-default-connections", "extra", `{"xmux":{"hMaxReusableSecs":60}}`},
 	} {
 		if change.key == "mode" && change.value == mode {
 			continue
@@ -185,7 +186,8 @@ func TestXHTTPInvalidNodeRejectedBeforeWriteOrReload(t *testing.T) {
 		{"negative-post-interval", "extra", `{"scMinPostsIntervalMs":-1}`},
 		{"reversed-post-interval", "extra", `{"scMinPostsIntervalMs":"30-10"}`},
 		{"request-rotation-one-slot", "extra", `{"xmux":{"hMaxRequestTimes":2,"maxConnections":1}}`},
-		{"age-rotation-default-slot", "extra", `{"xmux":{"hMaxReusableSecs":60}}`},
+		{"age-rotation-one-slot", "extra", `{"xmux":{"hMaxReusableSecs":60,"maxConnections":1}}`},
+		{"nonrotating-one-slot", "extra", `{"xmux":{"maxConnections":1}}`},
 		{"duplicate-policy", "", "&support-x25519mlkem768=true&support-x25519mlkem768=false"},
 		{"duplicate-path", "", "&path=%2Fanother"},
 		{"invalid-escape", "", "&support-x25519mlkem768=%GG"},
