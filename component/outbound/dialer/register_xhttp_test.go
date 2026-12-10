@@ -24,6 +24,8 @@ import (
 
 const xhttpTestExtra = `{"headers":{},"xmux":{"hMaxRequestTimes":"600-900","hMaxReusableSecs":"1800-3000","maxConnections":3}}`
 
+const xhttpTestPacketExtra = `{"headers":{},"scMaxEachPostBytes":"4096-8192","scMinPostsIntervalMs":"1-2","xmux":{"hMaxRequestTimes":2,"maxConnections":2}}`
+
 func xhttpTestURL(t *testing.T) *url.URL {
 	t.Helper()
 	key, err := ecdh.X25519().GenerateKey(rand.Reader)
@@ -66,20 +68,32 @@ func (d *xhttpTestUnderlay) DialContext(_ context.Context, network, address stri
 }
 
 func TestXHTTPRegistrationAndClonePreserveNode(t *testing.T) {
-	for _, tc := range []struct{ name, security, policy, sid, mode string }{
-		{"adaptive", "reality", "", "", "stream-one"},
-		{"hybrid", "reality", "true", "", "stream-one"},
-		{"classical", "reality", "false", "", "stream-one"},
-		{"short-id", "reality", "true", "0123456789abcdef", "stream-one"},
-		{"auto-mode", "reality", "true", "", "auto"},
-		{"omitted-mode", "reality", "false", "", ""},
-		{"tls", "tls", "", "", "stream-one"},
+	for _, tc := range []struct{ name, security, policy, sid, mode, extra string }{
+		{"adaptive", "reality", "", "", "stream-one", xhttpTestExtra},
+		{"hybrid", "reality", "true", "", "stream-one", xhttpTestExtra},
+		{"classical", "reality", "false", "", "stream-one", xhttpTestExtra},
+		{"short-id", "reality", "true", "0123456789abcdef", "stream-one", xhttpTestExtra},
+		{"auto-mode", "reality", "true", "", "auto", xhttpTestExtra},
+		{"omitted-mode", "reality", "false", "", "", xhttpTestExtra},
+		{"reality-stream-up", "reality", "true", "", "stream-up", xhttpTestExtra},
+		{"reality-packet-up", "reality", "true", "", "packet-up", xhttpTestPacketExtra},
+		{"tls-stream-one", "tls", "", "", "stream-one", xhttpTestExtra},
+		{"tls-stream-up", "tls", "", "", "stream-up", xhttpTestExtra},
+		{"tls-packet-up", "tls", "", "", "packet-up", xhttpTestPacketExtra},
+		{"tls-auto-mode", "tls", "", "", "auto", xhttpTestPacketExtra},
+		{"tls-omitted-mode", "tls", "", "", "", xhttpTestPacketExtra},
+		{"stream-up-default-pool", "tls", "", "", "stream-up", ""},
+		{"packet-up-default-pool", "tls", "", "", "packet-up", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			u := xhttpTestURL(t)
 			q := u.Query()
 			q.Set("security", tc.security)
 			q.Set("sid", tc.sid)
+			q.Del("extra")
+			if tc.extra != "" {
+				q.Set("extra", tc.extra)
+			}
 			q.Del("mode")
 			if tc.mode != "" {
 				q.Set("mode", tc.mode)
@@ -130,6 +144,9 @@ func TestXHTTPRegistrationAndClonePreserveNode(t *testing.T) {
 				}
 				if tc.mode == "" && got.Query().Has("mode") {
 					t.Error("absent mode became explicit")
+				}
+				if tc.extra == "" && got.Query().Has("extra") {
+					t.Error("absent extra became explicit")
 				}
 				if got.Query().Get("flow") != "" || p.SubscriptionTag != "test-sub" {
 					t.Fatalf("flow or subscription changed: %+v", p)

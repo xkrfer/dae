@@ -72,13 +72,28 @@ func xhttpSavedNodeID(t *testing.T, main, name, link string) string {
 }
 
 func TestXHTTPNodeIdentityThroughValidateCreateAndRelink(t *testing.T) {
+	for _, mode := range []string{"stream-one", "stream-up", "packet-up"} {
+		t.Run(mode, func(t *testing.T) {
+			testXHTTPNodeIdentityThroughValidateCreateAndRelink(t, mode)
+		})
+	}
+}
+
+func testXHTTPNodeIdentityThroughValidateCreateAndRelink(t *testing.T, mode string) {
+	t.Helper()
 	base := xhttpNodeTestURL(t)
+	q := base.Query()
+	q.Set("mode", mode)
+	base.RawQuery = q.Encode()
 	baseID, err := validateNodeLink(context.Background(), logrus.New(), base.String())
 	if err != nil {
 		t.Fatal(err)
 	}
 	seen := map[string]string{baseID: "original"}
 	for _, change := range []struct{ name, key, value string }{
+		{"stream-one", "mode", "stream-one"},
+		{"stream-up", "mode", "stream-up"},
+		{"packet-up", "mode", "packet-up"},
 		{"public-key", "pbk", xhttpNodeTestURL(t).Query().Get("pbk")},
 		{"short-id", "sid", "0123456789abcdef"},
 		{"spider-path", "spx", "/another-cover"},
@@ -86,6 +101,9 @@ func TestXHTTPNodeIdentityThroughValidateCreateAndRelink(t *testing.T) {
 		{"mlkem-disabled", "support-x25519mlkem768", "false"},
 		{"reuse", "extra", `{"headers":{},"xmux":{"hMaxRequestTimes":"600-900","hMaxReusableSecs":"1800-3000","maxConnections":2}}`},
 	} {
+		if change.key == "mode" && change.value == mode {
+			continue
+		}
 		t.Run(change.name, func(t *testing.T) {
 			u := *base
 			q := u.Query()
@@ -135,10 +153,11 @@ func TestXHTTPNodeIdentityThroughValidateCreateAndRelink(t *testing.T) {
 
 func TestXHTTPInvalidNodeRejectedBeforeWriteOrReload(t *testing.T) {
 	base := xhttpNodeTestURL(t)
+	q := base.Query()
+	q.Set("mode", "packet-up")
+	base.RawQuery = q.Encode()
 	for _, change := range []struct{ name, key, value string }{
 		{"unknown-mode", "mode", "not-a-mode"},
-		{"stream-up", "mode", "stream-up"},
-		{"packet-up", "mode", "packet-up"},
 		{"vision", "flow", "xtls-rprx-vision"},
 		{"plaintext", "security", "none"},
 		{"http1-only", "alpn", "http/1.1"},
@@ -160,6 +179,13 @@ func TestXHTTPInvalidNodeRejectedBeforeWriteOrReload(t *testing.T) {
 		{"fractional-connections", "extra", `{"xmux":{"maxConnections":1.5}}`},
 		{"reversed-range", "extra", `{"xmux":{"hMaxRequestTimes":"900-600"}}`},
 		{"negative-age", "extra", `{"xmux":{"hMaxReusableSecs":-1}}`},
+		{"zero-start-post-size", "extra", `{"scMaxEachPostBytes":"0-8192"}`},
+		{"reversed-post-size", "extra", `{"scMaxEachPostBytes":"8192-4096"}`},
+		{"fractional-post-size", "extra", `{"scMaxEachPostBytes":4096.5}`},
+		{"negative-post-interval", "extra", `{"scMinPostsIntervalMs":-1}`},
+		{"reversed-post-interval", "extra", `{"scMinPostsIntervalMs":"30-10"}`},
+		{"request-rotation-one-slot", "extra", `{"xmux":{"hMaxRequestTimes":2,"maxConnections":1}}`},
+		{"age-rotation-default-slot", "extra", `{"xmux":{"hMaxReusableSecs":60}}`},
 		{"duplicate-policy", "", "&support-x25519mlkem768=true&support-x25519mlkem768=false"},
 		{"duplicate-path", "", "&path=%2Fanother"},
 		{"invalid-escape", "", "&support-x25519mlkem768=%GG"},
