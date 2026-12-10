@@ -223,8 +223,6 @@ github.com/oklog/ulid/v2 v2.1.1 h1:suPZ4ARWLOJLegGFiZZ1dFAkqzhMjL3J1TzI+5wHz8s=
 github.com/oklog/ulid/v2 v2.1.1/go.mod h1:rcEKHmBBKfef9DhnvX7y1HZBYxjXb0cP5ExxNsTT1QQ=
 github.com/okzk/sdnotify v0.0.0-20240725214427-1c1fdd37c5ac h1:0h5zys3uIyKGGt6Lov0F/+VImyRrM1E4MgZGDlhIrrQ=
 github.com/okzk/sdnotify v0.0.0-20240725214427-1c1fdd37c5ac/go.mod h1:4soZNh0zW0LtYGdQ416i0jO0EIqMGcbtaspRS4BDvRQ=
-github.com/olicesx/outbound v0.0.0-sticky-ip.0.20260918090140-cc86ced2e683 h1:KpOAxQzPu67zF2ONe+6AIQCjxjXOQQgLswvtekP16jY=
-github.com/olicesx/outbound v0.0.0-sticky-ip.0.20260918090140-cc86ced2e683/go.mod h1:AuXipZhyrHm/ebwky2LR1NNqvIyAq9i1W/0RVvCZ+Xs=
 github.com/olicesx/qpack v0.6.1-0.20260910092525-3d8903e3255f h1:hjUaM52me7aDLXAw9/mkwIpGRnj8ayskzxe3l3h8HPE=
 github.com/olicesx/qpack v0.6.1-0.20260910092525-3d8903e3255f/go.mod h1:K9yV+5HSESp5ZMHcVRlV3RoL4Vbx2/zIZxUwk9JJcME=
 github.com/olicesx/quic-go v0.0.0-20260910141758-62d80bbebb5b h1:MLp1BCIfVjs6q3OHuHRwmD/HhEPWLnyFvr07uPZJqSQ=
@@ -315,6 +313,8 @@ github.com/vishvananda/netns v0.0.5 h1:DfiHV+j8bA32MFM7bfEunvT8IAqQ/NzSJHtcmW5zd
 github.com/vishvananda/netns v0.0.5/go.mod h1:SpkAiCQRtJ6TvvxPnOSyH3BMl6unz3xZlaprSwhNNJM=
 github.com/x-cray/logrus-prefixed-formatter v0.5.2 h1:00txxvfBM9muc0jiLIEAkAcIMJzfthRT6usrui8uGmg=
 github.com/x-cray/logrus-prefixed-formatter v0.5.2/go.mod h1:2duySbKsL6M18s5GU7VPsoEPHyzalCE06qoARUCeBBE=
+github.com/xkrfer/outbound v0.0.0-sticky-ip.0.20261210024741-e6656390f53f h1:h1CPWR2Ebf4uy7HOJ8FTKDk2cpaZ0hG23eAy97A+hzM=
+github.com/xkrfer/outbound v0.0.0-sticky-ip.0.20261210024741-e6656390f53f/go.mod h1:AuXipZhyrHm/ebwky2LR1NNqvIyAq9i1W/0RVvCZ+Xs=
 github.com/xyproto/randomstring v1.0.5 h1:YtlWPoRdgMu3NZtP45drfy1GKoojuR7hmRcnhZqKjWU=
 github.com/xyproto/randomstring v1.0.5/go.mod h1:rgmS5DeNXLivK7YprL0pY+lTuhNQW3iGxZ18UQApw/E=
 github.com/yuin/goldmark v1.2.1/go.mod h1:3hX8gzYuyVAZsxl0MRgGTJEmQBFcNTphYh9decYSb74=
