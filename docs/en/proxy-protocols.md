@@ -6,7 +6,7 @@ dae supports the following proxy protocols:
 | --- | --- | --- |
 | HTTP(S), naiveproxy | | [HTTP(S)](#https) |
 | Socks | Socks4, Socks4a, Socks5 | [Socks](#socks) |
-| VMess / VLESS | VMess: AEAD, alterID=0; TCP, WS, TLS (including REALITY), gRPC, Meek, HTTPUpgrade; VLESS also supports [XHTTP H2 stream-one](xhttp.md) | [v2rayN](https://github.com/2dust/v2rayN/wiki/%E5%88%86%E4%BA%AB%E9%93%BE%E6%8E%A5%E6%A0%BC%E5%BC%8F%E8%AF%B4%E6%98%8E(ver-2)), [DuckSoft](https://github.com/XTLS/Xray-core/discussions/716) |
+| VMess / VLESS | VMess: AEAD, alterID=0; TCP, WS, TLS (including REALITY), gRPC, Meek, HTTPUpgrade; VLESS also supports [all XHTTP H2 transfer modes](xhttp.md) | [v2rayN](https://github.com/2dust/v2rayN/wiki/%E5%88%86%E4%BA%AB%E9%93%BE%E6%8E%A5%E6%A0%BC%E5%BC%8F%E8%AF%B4%E6%98%8E(ver-2)), [DuckSoft](https://github.com/XTLS/Xray-core/discussions/716) |
 | Shadowsocks | AEAD ciphers, stream ciphers, simple-obfs, shadow-tls (SIP003 plugin); see [plugin notes](#shadowsocks-plugins) | [SIP002](https://shadowsocks.org/doc/sip002.html), [SIP008](https://shadowsocks.org/doc/sip008.html) |
 | ShadowsocksR | | |
 | Trojan | Trojan-gfw, Trojan-go | [trojan/trojan-go](https://p4gefau1t.github.io/trojan-go/developer/url) |
@@ -74,10 +74,13 @@ Although dae and other proxy programs support HTTPS, they do not use the Chromiu
 
 ### VLESS with XHTTP
 
-XHTTP supports HTTP/2 `stream-one` over REALITY or TLS, with ordinary VLESS TCP
-and UDP framing and an empty `flow`. The [XHTTP configuration reference](xhttp.md)
-describes URI fields, connection reuse, explicit ML-KEM support, unsupported
-options, and the Xray limitation for targets that wait for TCP FIN.
+XHTTP supports all three HTTP/2 transfer modes, `stream-one`, `stream-up`, and
+`packet-up`, over REALITY or TLS. Ordinary VLESS TCP and UDP framing are supported,
+and `flow` must be empty. Absent mode or `auto` selects `stream-one` with REALITY
+and `packet-up` with ordinary TLS. HTTP/1.1, HTTP/3, and independent download
+settings are unsupported. The [XHTTP configuration reference](xhttp.md) describes
+URI fields, packet upload settings, connection reuse, explicit ML-KEM support,
+and the Xray limitation for targets that wait for TCP FIN.
 
 REALITY node IDs change after the public key and short ID export fix. Clients
 that cache API node IDs must refresh their node list after upgrading.

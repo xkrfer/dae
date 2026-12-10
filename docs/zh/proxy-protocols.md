@@ -6,7 +6,7 @@ dae 支持以下代理协议：
 | --- | --- | --- |
 | HTTP(S)、naiveproxy | — | [HTTP(S)](#https) |
 | Socks | **版本**： Socks4 / Socks4a / Socks5 | [Socks](#socks) |
-| VMess / VLESS | **VMess**： AEAD, alterID=0<br>**传输**： TCP / WS / gRPC / Meek / HTTPUpgrade<br>**TLS**：支持 REALITY<br>**VLESS**：支持 [XHTTP H2 stream-one](../en/xhttp.md) | [v2rayN](https://github.com/2dust/v2rayN/wiki/%E5%88%86%E4%BA%AB%E9%93%BE%E6%8E%A5%E6%A0%BC%E5%BC%8F%E8%AF%B4%E6%98%8E(ver-2))<br>[DuckSoft](https://github.com/XTLS/Xray-core/discussions/716) |
+| VMess / VLESS | **VMess**： AEAD, alterID=0<br>**传输**： TCP / WS / gRPC / Meek / HTTPUpgrade<br>**TLS**：支持 REALITY<br>**VLESS**：支持 [XHTTP H2 全部传输模式](../en/xhttp.md) | [v2rayN](https://github.com/2dust/v2rayN/wiki/%E5%88%86%E4%BA%AB%E9%93%BE%E6%8E%A5%E6%A0%BC%E5%BC%8F%E8%AF%B4%E6%98%8E(ver-2))<br>[DuckSoft](https://github.com/XTLS/Xray-core/discussions/716) |
 | Shadowsocks | **加密**： AEAD / Stream Ciphers<br>**插件**： simple-obfs / shadow-tls (SIP003)，参阅[插件说明](#shadowsocks-插件) | [SIP002](https://shadowsocks.org/doc/sip002.html)<br>[SIP008](https://shadowsocks.org/doc/sip008.html) |
 | ShadowsocksR | — | — |
 | Trojan | Trojan-gfw / Trojan-go | [trojan/trojan-go](https://p4gefau1t.github.io/trojan-go/developer/url) |
@@ -18,8 +18,10 @@ dae 支持以下代理协议：
 
 表中协议均已支持。“—”表示原文未列出细分信息或 URI 参考链接。
 
-XHTTP 当前支持 REALITY 或 TLS 上的 HTTP/2 `stream-one`，`flow` 必须为空。
-[英文配置参考](../en/xhttp.md)列出了 ML-KEM 策略、连接复用、未支持的选项和 Xray 的 TCP FIN 限制。
+XHTTP 支持 REALITY 或 TLS 上的全部三种 HTTP/2 传输模式：`stream-one`、`stream-up` 和 `packet-up`。
+支持普通 VLESS TCP 和 UDP，`flow` 必须为空。省略 `mode` 或设为 `auto` 时，REALITY 使用 `stream-one`，普通 TLS 使用 `packet-up`。
+不支持 HTTP/1.1、HTTP/3 和独立的 `downloadSettings`。
+[英文配置参考](../en/xhttp.md)列出了分包上传参数、ML-KEM 策略、连接复用、未支持的选项和 Xray 的 TCP FIN 限制。
 REALITY 公钥和短 ID 的导出修复会改变已有节点的 API ID，升级后需刷新缓存的节点列表。
 
 ## URI 示例

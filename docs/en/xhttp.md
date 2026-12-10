@@ -1,7 +1,8 @@
 # XHTTP configuration reference
 
-dae supports VLESS XHTTP `stream-one` over HTTP/2 with REALITY or TLS. TCP and
-ordinary VLESS UDP use the same transport. This is the first XHTTP milestone.
+dae supports all three VLESS XHTTP transfer modes over HTTP/2 with REALITY or TLS.
+TCP and ordinary VLESS UDP use the same transport. HTTP/1.1, HTTP/3, and
+independent download settings are unsupported.
 
 ## Node link
 
@@ -24,7 +25,7 @@ node {
 | --- | --- |
 | `type` | `xhttp`. |
 | `security` | `reality` or `tls`. Plaintext is unsupported. |
-| `mode` | `stream-one`. With REALITY, absent or `auto` also selects `stream-one`. TLS requires explicit `stream-one`. |
+| `mode` | `stream-one`, `stream-up`, `packet-up`, or `auto`. Absent and `auto` select `stream-one` with REALITY and `packet-up` with ordinary TLS. |
 | `flow` | Empty or absent. XTLS Vision is unsupported with XHTTP. |
 | `encryption` | `none` or absent. VLESS Encryption is unsupported. |
 | `headerType` | `none` or absent. HTTP header camouflage is unsupported. |
@@ -37,10 +38,22 @@ node {
 | `spx` | REALITY spider path. Preserved when dae exports or clones the node. |
 | `alpn` | Absent, `h2`, or a comma-separated list containing `h2` and optionally `http/1.1`. XHTTP still uses HTTP/2 only. |
 | `support-x25519mlkem768` | REALITY policy described below. Unsupported with ordinary TLS. |
-| `extra` | URL-encoded JSON object. Supported fields are `xmux` and an empty `headers` object. |
+| `extra` | URL-encoded JSON object. Supports `xmux`, an empty `headers` object, and the packet-up fields described below. |
 
 Unknown or duplicate XHTTP query fields are rejected. URL-encode the whole JSON
 value of `extra`, including its braces, quotes, and separators.
+
+## Transfer modes
+
+| Mode | Upload | Download |
+| --- | --- | --- |
+| `stream-one` | One streaming POST. | The same POST's response. |
+| `stream-up` | One streaming POST. | A separate GET, paired by session ID. |
+| `packet-up` | Sequential, size-bounded POSTs with sequence numbers. | A separate GET, paired by session ID. |
+
+All three modes use HTTP/2. `auto` selects a mode based on `security`.
+It does not negotiate a mode with the server. Set `mode` explicitly when the server
+requires a different mode.
 
 ## REALITY and ML-KEM
 
@@ -69,7 +82,8 @@ The example's decoded `extra` is:
 
 `hMaxRequestTimes` limits requests per connection. `hMaxReusableSecs` limits the
 age at which a connection accepts new streams, in seconds. Each accepts a
-nonnegative integer or an inclusive integer range. Zero disables that limit.
+nonnegative integer or an inclusive integer range such as `"600-900"`.
+Zero disables that limit.
 Reversed ranges and negative values are invalid.
 
 `maxConnections` is a positive integer. It bounds physical connections per
@@ -77,15 +91,40 @@ dialer, including connections that are waiting for existing streams to finish.
 Retirement stops new streams without interrupting active streams. When the pool
 is full, a new stream can wait for a retiring connection to drain.
 
-Without `xmux`, each dialer reuses one connection with no request or age limit.
-Clones own separate pools. Pools do not share sockets across encoded network
-settings, including different socket marks.
+`stream-up` and `packet-up` require `maxConnections` of at least 2, even without
+request or age rotation. The pool reserves an upload connection slot so download
+GETs cannot consume the capacity their uploads need. This rule also applies when
+TLS `auto` selects `packet-up`.
+
+Without an explicit `maxConnections`, `stream-one` defaults to one physical
+connection and split modes default to two. Request and age limits are disabled
+unless configured. Clones own separate pools. Pools do not share sockets across
+encoded network settings, including different socket marks.
+
+## Packet-up settings
+
+`packet-up` also accepts these fields in `extra`. They are valid with ordinary
+TLS when `mode` is absent or `auto`. Other modes reject them.
+
+| Field | Behavior |
+| --- | --- |
+| `scMaxEachPostBytes` | Maximum bytes in each upload POST. Accepts an integer or an inclusive integer range. Absent or zero uses 1,000,000 bytes. A non-default range must start above zero. |
+| `scMinPostsIntervalMs` | Minimum interval between upload POSTs, in milliseconds. Accepts a nonnegative integer or an inclusive integer range. Absent or zero uses 30 ms. A range starting at zero with a positive upper bound disables pacing. |
+
+Reversed ranges, negative values, and fractional values are invalid. For example,
+the following decoded `extra` limits upload POSTs to 4096-8192 bytes and uses a
+1-2 ms interval, with request rotation and two connection slots:
+
+```json
+{"scMaxEachPostBytes":"4096-8192","scMinPostsIntervalMs":"1-2","xmux":{"hMaxRequestTimes":2,"maxConnections":2}}
+```
 
 ## Unsupported options and peer limitations
 
-This milestone rejects `packet-up`, `stream-up`, HTTP/3 ALPN, nonempty custom
-headers, separate `downloadSettings`, and unimplemented `extra` or `xmux` fields.
-HTTP/1.1 transport is unsupported. An empty `extra.headers` object is accepted.
+dae rejects HTTP/3 ALPN, nonempty custom headers, separate `downloadSettings`,
+and undeclared `extra` or `xmux` fields. Custom padding and metadata or data
+placement options are unsupported. HTTP/1.1 transport is unsupported.
+An empty `extra.headers` object is accepted.
 Mihomo's `xhttp-opts.reuse-settings` is not a dae configuration block. The
 equivalent supported reuse values belong in the URI's `extra.xmux` object.
 
@@ -95,13 +134,18 @@ return no response. The client's local HTTP/2 half-close behavior does not remov
 this end-to-end limitation. HTTPS transfers and ordinary UDP DNS do not require
 that FIN-dependent exchange.
 
+Packet-up has no upload-EOF signal on the wire. Its `CloseWrite` drains accepted
+upload data and keeps the download GET open. If the peer does not finish, the
+application must close the session to terminate it.
+
 ## Node identity after upgrade
 
 dae derives API node IDs from exported links. The REALITY export fix preserves
 `pbk` and `sid`, including an empty short ID, so existing REALITY node IDs change
-after upgrade. `spx`, the explicit ML-KEM policy, and XHTTP `extra` also survive
-export and cloning. Different public keys, policies, or reuse settings produce
-different node IDs.
+after upgrade. `spx`, the explicit ML-KEM policy, XHTTP `mode`, and `extra` also
+survive export and cloning. Different public keys, policies, transfer modes, or
+reuse settings produce different node IDs. An absent mode stays absent in the
+exported link, even though the transport selects a concrete mode.
 
 Refresh cached API node IDs after the upgraded configuration loads. Inline node
 names and the original share links remain usable.
